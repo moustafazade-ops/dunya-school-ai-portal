@@ -1,50 +1,43 @@
 # Dunya School AI Portal
 
-A student dashboard that connects weekly grades, attendance, teacher feedback and homework. It helps students spot a change in performance and choose what to practice next.
+[**Open the interactive demo**](https://moustafazade-ops.github.io/dunya-school-ai-portal/) · [Mobile screenshot](docs/dashboard-mobile.png) · [Explore the scoring logic](src/analysis.ts)
+
+I built this student portal to answer a question that a grade average alone cannot answer. **What should I work on next, and why?** The portal connects a change in performance with teacher feedback and a specific homework task.
 
 > **The platform has been approved for adoption and is planned to become the primary school portal starting next academic year.**
 >
-> This repository contains a portfolio demonstration of the planned platform. All student and teacher profiles, grades, comments and assignments are fictional. The demo has no connection to school systems.
+> This public demo uses fictional records. It runs in the browser without an account or API key and has no connection to school systems.
 
-![Student dashboard showing an eight-week grade trend, upcoming homework and a physics follow-up](docs/dashboard.png)
+![Student dashboard with eight weeks of grades, assignments and teacher feedback](docs/dashboard.png)
 
-## Why I built it
+## Try the demo in two minutes
 
-An average can hide a problem in one subject. In the demo, Leyla has an **87.7% average** across six subjects. Her latest physics score, however, fell from **83 to 66**. A teacher also asked her to review how she draws forces.
+1. **Find the change.** Leyla’s average is 87.7%. In the dashboard chart, select **Physics**. Her latest score fell from 83 to 66 even though the overall average remains high.
+2. **Check the evidence.** Open [AI insights](https://moustafazade-ops.github.io/dunya-school-ai-portal/#ai). The drop contributes two points and a teacher follow-up adds one. Expand **How is this calculated?** to see why the result is moderate.
+3. **Choose a next step.** In the study assistant, select **What can I practice?** and press **Ask**. Compare the suggestion with the physics teacher’s note in **Teacher feedback**.
+4. **Track the work.** Open [Homework](https://moustafazade-ops.github.io/dunya-school-ai-portal/#homework), expand **Forces and motion** and mark it complete. The dashboard count updates immediately. Use **Reset demo** in the menu to start over.
 
-I wanted a student to be able to follow that evidence from the chart to a specific task. The portal brings the grade change, the teacher’s explanation and a diagram exercise into the same workflow. It also shows how the alert was calculated so the student can question it.
+The demo follows a fixed school week beginning October 26, 2026. Dates and deadlines stay consistent across visits.
 
-## Run the demo
+## Design and engineering
 
-Use **Node.js 24** and npm. No account, database, environment file or paid API is required.
-
-~~~sh
-git clone https://github.com/moustafazade-ops/dunya-school-ai-portal.git
-cd dunya-school-ai-portal
-npm ci
-npm run dev
-~~~
-
-Open the local URL printed by Vite. The demo uses a fixed school week starting October 26, 2026, so relative deadlines stay consistent.
-
-### A two-minute walkthrough
-
-1. On **Dashboard**, switch the performance chart from **All subjects** to **Physics**. Hover, tap or focus a point to see its value. The dashed line marks the 85% target.
-2. Open **Grades** to inspect the weekly marks, subject averages and attendance. On a phone, scroll the table horizontally.
-3. In **Teacher feedback**, find the physics follow-up. Open **AI insights** to see why the alert is moderate and what to practice.
-4. In **Homework**, expand **Forces and motion**, mark it complete and filter by **Pending**. Refresh to verify that the change persists. Use **Reset demo** in the sidebar to restore the initial assignments.
+I kept the original Dunya School seal, Azerbaijani masthead and blue palette. The English interface includes weekly grades, attendance, class notes, achievements and homework. Students can compare a single subject with their overall performance and inspect individual scores by keyboard, touch or mouse.
 
 ![Grade book with subject filters, weekly scores and attendance](docs/grades.png)
 
-[Mobile dashboard](docs/dashboard-mobile.png) · [Risk explanation and simulated study suggestions](docs/insights.png)
+| Component | Implementation |
+| --- | --- |
+| Interface | React 19, TypeScript, Vite, CSS Grid and Lucide icons. The [design specification](DESIGN.md) records the school colors and layout. |
+| Academic chart | An [interactive SVG chart](src/Performance.tsx) reads the same [fictional data](src/data.ts) as the grade book. |
+| Academic review | A [TypeScript scoring function](src/analysis.ts) combines weighted grade rules from the earlier portal with an attendance check adapted from an n8n prototype. |
+| Persistence | The browser stores completed assignment IDs locally. Letter drafts stay in memory until reload or reset. |
+| Optional AI | A [Netlify Function](netlify/functions/analyze.mjs) can request a study plan from the OpenAI Responses API. The public GitHub Pages demo uses local rules only. |
 
-## School journal
+## How academic risk is calculated
 
-The original school seal, Azerbaijani masthead and blue palette are preserved in the English interface. [DESIGN.md](DESIGN.md) describes the visual system. Weekly grades show changes by subject. Class notes support date filters. Achievements come from the demo scores. The journal also includes summer reading, a sample lunch menu, tuition information and local letter drafts. Drafts disappear on reload or reset. Messaging and payments are disabled.
+[View the risk explanation and study assistant](docs/insights.png)
 
-## How academic risk and AI work
-
-**Default simulation.** A local TypeScript function calculates a review score. Study suggestions come from the fictional course data. No language model runs automatically. In the example, the physics drop adds two points and the teacher flag adds one. The overall score of three falls in the moderate band.
+The public demo labels its suggestions as a simulation. A teacher flag represents an explicit request for follow-up. No model infers intent from the teacher’s wording.
 
 | Signal | Points |
 | --- | ---: |
@@ -58,19 +51,22 @@ The original school seal, Azerbaijani masthead and blue palette are preserved in
 
 Subject signals accumulate. Attendance counts once. Low spans 0–2 points, moderate 3–6 and high starts at 7. The recovery point keeps an earlier difficulty visible for review. These weights are illustrative and can count related signals more than once. They have not been validated against student outcomes. A teacher should review any concern before acting.
 
-**Optional live review.** A Netlify Function can send the bundled fictional subject scores, feedback and rule results to the OpenAI Responses API. The model can suggest a study plan. It has no control over the score or student records. Generated advice may be inaccurate.
+**Optional live analysis.** For local testing with Netlify CLI, copy `.env.example` to `.env`, set `ENABLE_AI=true` and `VITE_SHOW_LIVE_REVIEW=true`, and supply a server-only `OPENAI_KEY`. Run `netlify dev` and open the address it prints. **Request live analysis** sends the bundled fictional scores, teacher feedback and rule results to OpenAI. API charges may apply. The model suggests study steps and cannot change the risk score. Check its advice with a teacher.
 
-For local integration testing, copy `.env.example` to `.env`, set `ENABLE_AI=true` and supply a server-only `OPENAI_KEY`. With the Netlify CLI installed, run `netlify dev` and open the URL it prints. Choose **Request live analysis**. This can incur API charges. Plain Vite serves the simulation only. If the service is unavailable, the app keeps the simulation visible and labels the failed request.
+Keep the function disabled on public deployments until it has authentication and rate limits. Never commit credentials or enter real student records.
 
-Leave the live endpoint disabled on public previews. It has no authentication or rate limits. Never enter real student data or commit credentials.
+## Run locally
 
-## Engineering decisions
+Use Node.js 24 and npm. The simulation needs no environment file.
 
-- **React 19, TypeScript and Vite** power the interface. Hash navigation supports browser history and direct links. CSS Grid, Lucide icons, locally bundled Manrope fonts and SVG graphics keep the interface responsive.
-- **Shared data and analysis** keep the chart, grade book and risk report consistent. [The scoring function](src/analysis.ts) adapts the original portal’s weighted rules and an attendance check from an earlier n8n workflow. Explicit teacher flags replace keyword matching.
-- **Local storage** holds completed assignment IDs only. If storage is unavailable, changes last for the current session. The optional [server function](netlify/functions/analyze.mjs) ignores client-supplied content and reads the same fictional dataset.
+~~~sh
+git clone https://github.com/moustafazade-ops/dunya-school-ai-portal.git
+cd dunya-school-ai-portal
+npm ci
+npm run dev
+~~~
 
-### Verify the project
+Open the local URL printed by Vite. To run the [tests](tests/portal.test.mjs), check code quality and preview the production build, use the following commands.
 
 ~~~sh
 npm test
@@ -79,10 +75,10 @@ npm run build
 npm run preview
 ~~~
 
-The Node test suite checks threshold boundaries, recovery, attendance, the example report and the server function using mocked responses. The build runs TypeScript checks and produces static files in `dist/`.
+The test suite covers scoring thresholds, recovery, attendance, the example report and the server function with mocked responses. The static site on the `gh-pages` branch uses `npm run build -- --base=/dunya-school-ai-portal/`.
 
-## Limits and next steps
+## Limitations and next steps
 
-The public MVP models one student and eight weeks of activity. It does not include sign-in, teacher editing, homework uploads or synchronization across devices. Completing homework updates the checklist only.
+The demo models one student over eight weeks. Homework completion updates a checklist. The demo does not send messages, process payments, accept uploads or synchronize across devices.
 
-Before school use, the next engineering priorities are role-based access, protected record storage, audit logs, data retention controls and review of the risk rules with educators. Future work also includes accessibility testing with students and multilingual feedback.
+Before school use, the priorities are role-based access, protected record storage, audit logs, retention controls and educator review of the scoring rules. Further work includes accessibility testing with students and multilingual feedback.

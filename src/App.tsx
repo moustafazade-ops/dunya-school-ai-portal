@@ -300,36 +300,38 @@ function Insights({ preview = false }) {
               </p>
             </details>
           </section>
-          <section className="panel">
-            <h2>Live AI review</h2>
-            <p>
-              Optional server connection. If enabled, this sends the fictional
-              grades, feedback and rule results to OpenAI for a study plan. The
-              model cannot change the risk score.
-            </p>
-            <button
-              className="primary"
-              disabled={status === "loading"}
-              onClick={askAI}
-            >
-              {status === "loading" ? "Checking…" : "Request live analysis"}
-            </button>
-            <div aria-live="polite">
-              {status === "error" && (
-                <p>
-                  Live analysis unavailable. The simulated suggestions above are
-                  still available.
-                </p>
-              )}
-              {status === "live" && (
-                <p>
-                  <b>Live AI response · Verify with a teacher</b>
-                  <br />
-                  {answer}
-                </p>
-              )}
-            </div>
-          </section>
+          {import.meta.env.VITE_SHOW_LIVE_REVIEW === "true" && (
+            <section className="panel">
+              <h2>Live AI review</h2>
+              <p>
+                Optional server connection. If enabled, this sends the fictional
+                grades, feedback and rule results to OpenAI for a study plan.
+                The model cannot change the risk score.
+              </p>
+              <button
+                className="primary"
+                disabled={status === "loading"}
+                onClick={askAI}
+              >
+                {status === "loading" ? "Checking…" : "Request live analysis"}
+              </button>
+              <div aria-live="polite">
+                {status === "error" && (
+                  <p>
+                    Live analysis unavailable. The simulated suggestions above
+                    are still available.
+                  </p>
+                )}
+                {status === "live" && (
+                  <p>
+                    <b>Live AI response · Verify with a teacher</b>
+                    <br />
+                    {answer}
+                  </p>
+                )}
+              </div>
+            </section>
+          )}
         </>
       )}
     </>
