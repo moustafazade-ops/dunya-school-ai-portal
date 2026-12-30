@@ -38,6 +38,10 @@ Open the local URL printed by Vite. The demo uses a fixed school week starting O
 
 [Mobile dashboard](docs/dashboard-mobile.png) · [Risk explanation and simulated study suggestions](docs/insights.png)
 
+## School journal
+
+The original school seal, Azerbaijani masthead and blue palette are preserved in the English interface. [DESIGN.md](DESIGN.md) describes the visual system. Weekly grades show changes by subject. Class notes support date filters. Achievements come from the demo scores. The journal also includes summer reading, a sample lunch menu, tuition information and local letter drafts. Drafts disappear on reload or reset. Messaging and payments are disabled.
+
 ## How academic risk and AI work
 
 **Default simulation.** A local TypeScript function calculates a review score. Study suggestions come from the fictional course data. No language model runs automatically. In the example, the physics drop adds two points and the teacher flag adds one. The overall score of three falls in the moderate band.

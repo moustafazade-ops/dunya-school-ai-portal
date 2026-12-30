@@ -5,7 +5,6 @@ import {
   BookOpen,
   MessagesSquare,
   Sparkles,
-  GraduationCap,
   CalendarDays,
   Menu,
   X,
@@ -20,7 +19,6 @@ import {
   Leaf,
   Landmark,
   CodeXml,
-  FlaskConical,
   RotateCcw,
   Check,
   ChevronDown,
@@ -29,13 +27,17 @@ import {
 import { attendance, courses, homework, weeks } from "./data";
 import { analyze, mean } from "./analysis";
 import { Performance } from "./Performance";
-import Campus from "./Campus";
+import seal from "./dunya.png";
+import { sections } from "./sections";
+import { Journal, StudyAssistant } from "./Journal";
 const navMain = [
   { key: "home", label: "Dashboard", icon: LayoutDashboard },
   { key: "grades", label: "Grades", icon: ChartNoAxesColumn },
+  sections[0],
   { key: "homework", label: "Homework", icon: BookOpen },
   { key: "teachernotes", label: "Teacher feedback", icon: MessagesSquare },
   { key: "ai", label: "AI insights", icon: Sparkles },
+  ...sections.slice(1),
 ] as const;
 type PageKey = (typeof navMain)[number]["key"];
 const subjectIcons = [Calculator, Atom, BookOpenText, Leaf, Landmark, CodeXml];
@@ -84,19 +86,19 @@ function StatCard({
   icon: Icon,
   label,
   value,
-  detail,
+
   tone,
   to,
 }: {
   icon: LucideIcon;
   label: string;
   value: string;
-  detail: string;
+
   tone: string;
   to: PageKey;
 }) {
   return (
-    <a className="panel stat" href={"#" + to}>
+    <a className="stat" href={"#" + to}>
       <div className="row">
         <span className={"tile " + tone}>
           <Icon size={20} />
@@ -104,7 +106,6 @@ function StatCard({
         {label}
       </div>
       <b>{value}</b>
-      <span>{detail}</span>
     </a>
   );
 }
@@ -352,9 +353,13 @@ export default function App() {
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape") setSidebarOpen(false);
     }
+    const wide = window.matchMedia("(min-width:1051px)");
+    const resize = () => setSidebarOpen(false);
+    wide.addEventListener("change", resize);
     window.addEventListener("hashchange", nav);
     window.addEventListener("keydown", escape);
     return () => {
+      wide.removeEventListener("change", resize);
       window.removeEventListener("hashchange", nav);
       window.removeEventListener("keydown", escape);
     };
@@ -367,6 +372,9 @@ export default function App() {
       /* Session-only mode */
     }
   }
+  const [letters, setLetters] = useState<
+    { subject: string; body: string; to: string }[]
+  >([]);
   const home = page === "home";
   const title = navMain.find((n) => n.key === page)!.label;
   const tasks = homework
@@ -385,19 +393,26 @@ export default function App() {
           onClick={() => setSidebarOpen(false)}
         />
       )}
-      <aside className={cn(sidebarOpen && "open")}>
-        <a
-          href="#home"
-          className="brand row"
-          onClick={() => setSidebarOpen(false)}
+      <header className="mast">
+        <button
+          className="mobile"
+          aria-label="Open menu"
+          onClick={() => setSidebarOpen(true)}
         >
-          <span>
-            <GraduationCap size={28} />
-          </span>
+          <Menu />
+        </button>
+        <a href="#home">
+          <img src={seal} alt="Dunya School" />
           <div>
-            Dunya School<small>Student Portal</small>
+            Bakı Dünya Məktəbi
+            <small>Xəzər Universiteti · Elektron Jurnal</small>
           </div>
         </a>
+        <div className="identity">
+          Leyla Aras<small>Grade 10A · Term 1</small>
+        </div>
+      </header>
+      <aside className={cn(sidebarOpen && "open")}>
         <button
           className="mobile close"
           aria-label="Close menu"
@@ -406,7 +421,6 @@ export default function App() {
           <X />
         </button>
         <nav>
-          <label>Workspace</label>
           {navMain.map((item) => (
             <NavItem
               key={item.key}
@@ -418,14 +432,10 @@ export default function App() {
           ))}
         </nav>
         <div className="demo">
-          <b className="row">
-            <FlaskConical size={16} />
-            Demo mode
-          </b>
-          <p>Fictional student data and simulated insights.</p>
           <button
             onClick={() => {
               save([4, 5]);
+              setLetters([]);
               setFilter("All");
               setExpanded(-1);
               setSidebarOpen(false);
@@ -436,63 +446,28 @@ export default function App() {
             Reset demo
           </button>
         </div>
-        <div className="profile row">
-          <span className="avatar">LA</span>
-          <div>
-            <b>Leyla Aras</b>
-            <small>Grade 10 · Class A</small>
-          </div>
-        </div>
       </aside>
       <div className="workspace" inert={sidebarOpen || undefined}>
-        <header className="between">
-          <div className="row">
-            <button
-              className="mobile"
-              aria-label="Open menu"
-              onClick={() => setSidebarOpen(true)}
-            >
-              <Menu />
-            </button>
-            <strong>{title}</strong>
-          </div>
-          <div className="row">
-            <span className="date">
-              <CalendarDays size={17} /> Tuesday, October 27, 2026
-            </span>
-            <span className="mode">Demo mode</span>
-          </div>
-        </header>
         <main>
+          <div className="heading">
+            <h1>{home ? "Welcome back, Leyla!" : title}</h1>
+            <div className="row">
+              <span className="date">
+                <CalendarDays size={16} />
+                Tuesday, October 27, 2026
+              </span>
+              <span>Demo mode</span>
+            </div>
+          </div>
           {home && (
             <>
-              <div className="hero">
-                <Campus />
-                <div className="intro">
-                  <label>Grade 10A &nbsp; / &nbsp; Term 1</label>
-                  <h1>Welcome back, Leyla!</h1>
-                  <p>
-                    {pending
-                      ? "You have " +
-                        pending +
-                        " assignment" +
-                        (pending === 1 ? "" : "s") +
-                        " left this week."
-                      : "You’re all caught up for the week."}
-                  </p>
-                  <a href="#ai">
-                    <Sparkles size={16} />
-                    View AI insights <ArrowRight size={16} />
-                  </a>
-                </div>
-              </div>
               <div className="stats">
                 <StatCard
                   label="Average grade"
                   icon={ChartNoAxesColumn}
                   tone="green"
                   value={avg.toFixed(1) + "%"}
-                  detail="Across 6 subjects"
+
                   to="grades"
                 />
                 <StatCard
@@ -500,7 +475,7 @@ export default function App() {
                   icon={CalendarCheck}
                   tone="blue"
                   value={mean(attendance) + "%"}
-                  detail="Last 8 weeks"
+
                   to="grades"
                 />
                 <StatCard
@@ -508,7 +483,7 @@ export default function App() {
                   icon={ClipboardCheck}
                   tone="purple"
                   value={pending + " pending"}
-                  detail={done.length + " of 6 completed"}
+
                   to="homework"
                 />
                 <StatCard
@@ -516,7 +491,7 @@ export default function App() {
                   icon={ShieldCheck}
                   tone="amber"
                   value={report.riskLevel}
-                  detail="Rule-based assessment"
+
                   to="ai"
                 />
               </div>
@@ -632,7 +607,13 @@ export default function App() {
           )}
           {page === "grades" && <GradesPage />}
           {page === "teachernotes" && <TeacherNotesPage />}
-          {page === "ai" && <Insights />}
+          {page === "ai" && (
+            <>
+              <Insights />
+              <StudyAssistant />
+            </>
+          )}
+          <Journal key={page} page={page} letters={letters} save={setLetters} />
         </main>
       </div>
     </div>

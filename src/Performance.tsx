@@ -67,20 +67,20 @@ export const Performance = () => {
         >
           <defs>
             <linearGradient id="area" x2="0" y2="1">
-              <stop stopColor="#26bc8c" stopOpacity=".27" />
-              <stop offset="1" stopColor="#26bc8c" stopOpacity=".01" />
+              <stop stopColor="#3b82f6" stopOpacity=".27" />
+              <stop offset="1" stopColor="#3b82f6" stopOpacity=".01" />
             </linearGradient>
           </defs>
           <path d={path + "L572 190H12Z"} fill="url(#area)" />
           <path
             d="M0 77.5H584"
-            stroke="#e7ab48"
+            stroke="#f59e0b"
             strokeDasharray="6 5"
             strokeWidth="1.7"
           />
           <path
             d={path}
-            stroke="#058564"
+            stroke="#1a56c4"
             fill="none"
             strokeWidth="3"
             vectorEffect="non-scaling-stroke"
